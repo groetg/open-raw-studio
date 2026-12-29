@@ -58,9 +58,10 @@ function toon(w) {
   document.title = `${w.besteknummer || w.bestandsnaam} — OpenRAW viewer`;
   $("welkom").hidden = true;
   $("inhoud").hidden = false;
-  for (const id of ["knop-excel", "knop-print", "zoek", "knop-bestek", "knop-raming"]) $(id).disabled = false;
+  for (const id of ["knop-excel", "knop-print", "zoek", "knop-bestek", "knop-raming", "knop-controle"]) $(id).disabled = false;
   raming = null;
   knoopPerId = Object.fromEntries(w.knopen.map((k) => [k.id, k]));
+  laadControle();
   modus("bestek");
   $("zoek").value = "";
   toonZoekresultaten(null);
@@ -217,6 +218,7 @@ function klap(knoop, kinderen) {
 }
 
 function ga(id) {
+  if (document.body.classList.contains("controle-modus")) modus("bestek");
   if (document.body.classList.contains("raming-modus")) {
     const k = knoopPerId[id];
     const r = k && (k.soort === "kop" || k.soort === "post") ? document.getElementById("r-" + k.nummer) : null;
@@ -403,12 +405,14 @@ async function magVerlaten() {
 }
 
 function modus(m) {
-  const r = m === "raming";
-  document.body.classList.toggle("raming-modus", r);
-  $("knop-bestek").classList.toggle("aan", !r);
-  $("knop-raming").classList.toggle("aan", r);
-  $("inhoud").hidden = r || !huidig;
-  $("raming").hidden = !r;
+  document.body.classList.toggle("raming-modus", m === "raming");
+  document.body.classList.toggle("controle-modus", m === "controle");
+  $("knop-bestek").classList.toggle("aan", m === "bestek");
+  $("knop-raming").classList.toggle("aan", m === "raming");
+  $("knop-controle").classList.toggle("aan", m === "controle");
+  $("inhoud").hidden = m !== "bestek" || !huidig;
+  $("raming").hidden = m !== "raming";
+  $("controle").hidden = m !== "controle";
   $("document").scrollTop = 0;
 }
 
@@ -620,3 +624,54 @@ document.addEventListener("keydown", (e) => {
     ramingOpslaan();
   }
 });
+
+// ---------- foutrapport ----------
+let bevindingen = [];
+
+async function laadControle() {
+  try {
+    bevindingen = await invoke("controle");
+  } catch (e) {
+    bevindingen = [];
+    melding("Controle mislukt:\n" + e, true);
+  }
+  const tel = (e) => bevindingen.filter((b) => b.ernst === e).length;
+  const fouten = tel("fout");
+  $("controle-teller").textContent = fouten ? ` ${fouten}` : "";
+  $("controle-teller").className = fouten ? "badge" : "";
+  $("tel-fout").textContent = `${fouten} ${fouten === 1 ? "fout" : "fouten"}`;
+  const w = tel("waarschuwing");
+  $("tel-waarschuwing").textContent = `${w} ${w === 1 ? "waarschuwing" : "waarschuwingen"}`;
+  $("tel-ter-controle").textContent = `${tel("ter controle")} ter controle`;
+  $("controle-printkop").innerHTML = `<b>Foutrapport ${esc(huidig.besteknummer)}</b> ${esc(huidig.omschrijving)}<br><span class="klein">${esc(huidig.bestandsnaam)}</span>`;
+  $("controle-lijst").innerHTML = bevindingen.length
+    ? bevindingen
+        .map(
+          (b, i) => `<div class="bevinding ${b.ernst.replace(" ", "-")}" data-i="${i}" ${b.plek_soort === "post" || b.plek_soort === "artikel" ? 'tabindex="0" role="button"' : ""}>
+            <span class="ernst">${esc(b.ernst)}</span>
+            <span class="plek">${esc(b.plek)}</span>
+            <span class="wat">${esc(b.tekst)}</span>
+          </div>`,
+        )
+        .join("")
+    : `<p class="geen">Geen bevindingen.</p>`;
+}
+
+// Naar de plek in het bestek: zoek de knoop met dit post- of artikelnummer.
+function gaNaarBevinding(b) {
+  const k = Object.values(knoopPerId).find((k) => k.soort === b.plek_soort && k.nummer === b.plek_nummer);
+  if (!k) return;
+  modus("bestek");
+  ga(k.id);
+}
+
+$("controle-lijst").addEventListener("click", (e) => {
+  const r = e.target.closest(".bevinding");
+  if (r) gaNaarBevinding(bevindingen[+r.dataset.i]);
+});
+$("controle-lijst").addEventListener("keydown", (e) => {
+  const r = e.target.closest(".bevinding");
+  if (r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); gaNaarBevinding(bevindingen[+r.dataset.i]); }
+});
+$("knop-controle").addEventListener("click", () => modus("controle"));
+$("knop-controle-print").addEventListener("click", () => window.print());

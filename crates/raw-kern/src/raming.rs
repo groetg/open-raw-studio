@@ -119,7 +119,7 @@ pub fn inschrijvingsstaat(b: &Bestek) -> Vec<Staatregel> {
 }
 
 /// "Bijdrage X (0,25%)" -> "0,25".
-fn percentage_in(t: &str) -> Option<String> {
+pub fn percentage_in(t: &str) -> Option<String> {
     let eind = t.find('%')?;
     let voor = &t[..eind];
     let begin = voor.rfind(|c: char| !(c.is_ascii_digit() || c == ',' || c == '.')).map(|i| i + 1).unwrap_or(0);

@@ -6,6 +6,7 @@
 //!   openraw tekst <bestand>       alle afdrukbare tekst, in de volgorde van het bestand
 //!   openraw meldingen <bestand>   onderdelen die niet zijn uitgelegd
 //!   openraw terug <bestand> <uit> inlezen en ongewijzigd wegschrijven, met controle
+//!   openraw controle <bestand>    foutrapport
 //!   openraw raming <bestand> <uit.xlsx>  raming naar Excel, met de prijzen uit <naam>.raming.json
 
 use std::process::ExitCode;
@@ -49,6 +50,7 @@ fn main() -> ExitCode {
             let Some(uit) = rest.get(1) else { return gebruik() };
             return terug(&bestand, pad, uit);
         }
+        "controle" => return controle(b),
         "raming" => {
             let Some(uit) = rest.get(1) else { return gebruik() };
             return raming(b, pad, uit);
@@ -60,7 +62,7 @@ fn main() -> ExitCode {
 
 fn gebruik() -> ExitCode {
     eprintln!(
-        "gebruik: openraw <info|posten|tekst|meldingen> <bestand.rsx>\n       openraw terug <bestand.rsx> <nieuw.rsx>\n       openraw raming <bestand.rsx> <raming.xlsx>"
+        "gebruik: openraw <info|posten|tekst|meldingen|controle> <bestand.rsx>\n       openraw terug <bestand.rsx> <nieuw.rsx>\n       openraw raming <bestand.rsx> <raming.xlsx>"
     );
     ExitCode::from(2)
 }
@@ -157,4 +159,21 @@ fn raming(b: &Bestek, pad: &str, uit: &str) -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+/// Foutrapport: alle controles uit de kern.
+fn controle(b: &Bestek) -> ExitCode {
+    use raw_formaat::raw_kern::controle::{Ernst, Instellingen, controleer};
+    let bevindingen = controleer(b, &Instellingen::default());
+    for v in &bevindingen {
+        println!("{:<13} {:<28} {}  [{}]", v.ernst.naam(), v.plek.tekst(), v.tekst, v.controle);
+    }
+    let tel = |e: Ernst| bevindingen.iter().filter(|v| v.ernst == e).count();
+    println!(
+        "\n{} fouten, {} waarschuwingen, {} ter controle",
+        tel(Ernst::Fout),
+        tel(Ernst::Waarschuwing),
+        tel(Ernst::TerControle)
+    );
+    if tel(Ernst::Fout) > 0 { ExitCode::FAILURE } else { ExitCode::SUCCESS }
 }

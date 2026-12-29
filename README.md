@@ -50,6 +50,7 @@ cargo build --release
 ./target/release/openraw posten  bestek.rsx   # posten, tab-gescheiden (plakken in Excel)
 ./target/release/openraw tekst   bestek.rsx   # afdrukbare tekst
 ./target/release/openraw meldingen bestek.rsx # niet-uitgelegde onderdelen
+./target/release/openraw controle bestek.rsx  # foutrapport
 ./target/release/openraw terug   bestek.rsx kopie.rsx  # ongewijzigd terugschrijven, met controle
 ./target/release/afdrukcontrole  bestek.rsx afdruk.pdf # vergelijken met de afdruk
 ```

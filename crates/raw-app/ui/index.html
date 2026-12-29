@@ -12,6 +12,7 @@
     <span class="wissel" id="wissel">
       <button id="knop-bestek" class="aan" disabled title="Het bestek bekijken">Bestek</button>
       <button id="knop-raming" disabled title="Inschrijvingsstaat met prijzen: een raming maken">Raming</button>
+      <button id="knop-controle" disabled title="Foutrapport: controles op het bestek">Controle<span id="controle-teller"></span></button>
     </span>
     <button id="knop-excel" disabled title="Alle posten opslaan als CSV voor Excel">Posten naar Excel</button>
     <button id="knop-print" disabled title="Afdrukken (Ctrl+P)">Afdrukken</button>
@@ -49,6 +50,18 @@
           <div>Eenh.</div><div class="r">Resultaatsverpl.</div><div>A.</div><div class="r">Ter inlichting</div><div>A.</div>
         </div>
         <div id="tekst"></div>
+      </div>
+      <div id="controle" hidden>
+        <div id="controle-balk">
+          <div class="raming-titel"><b>Foutrapport</b><span class="klein">Controles op het open bestek. Er wordt niets aangepast.</span></div>
+          <span class="teller fout" id="tel-fout">0 fouten</span>
+          <span class="teller waarschuwing" id="tel-waarschuwing">0 waarschuwingen</span>
+          <span class="teller ter-controle" id="tel-ter-controle">0 ter controle</span>
+          <button id="knop-controle-print" title="Foutrapport afdrukken of als PDF bewaren">Afdrukken / PDF</button>
+        </div>
+        <div id="controle-printkop"></div>
+        <div id="controle-lijst"></div>
+        <p class="klein raming-voet">Foutrapport uit OpenRAW viewer. De controles zijn hulpmiddelen; de bestekschrijver beoordeelt. Klik op een regel om naar de plek in het bestek te gaan.</p>
       </div>
       <div id="raming" hidden>
         <div id="raming-balk">

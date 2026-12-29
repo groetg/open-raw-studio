@@ -113,7 +113,8 @@ fn main() {
             raming_opslaan,
             raming_excel,
             raming_gewijzigd,
-            vraag
+            vraag,
+            controle
         ])
         .run(tauri::generate_context!())
         .expect("de viewer kon niet starten");
@@ -196,4 +197,43 @@ async fn vraag(app: tauri::AppHandle, tekst: String, ja: String, nee: String) ->
         .kind(MessageDialogKind::Warning)
         .buttons(MessageDialogButtons::OkCancelCustom(ja, nee))
         .blocking_show()
+}
+
+/// Een bevinding van het foutrapport, voor het scherm.
+#[derive(serde::Serialize)]
+struct BevindingWeergave {
+    ernst: &'static str,
+    controle: &'static str,
+    /// "post", "artikel", "paragraaf" of "bestek"
+    plek_soort: &'static str,
+    plek_nummer: String,
+    plek: String,
+    tekst: String,
+}
+
+/// Foutrapport van het open bestek (alle controles uit de kern).
+#[tauri::command]
+fn controle(staat: State<'_, Staat>) -> Result<Vec<BevindingWeergave>, String> {
+    use raw_formaat::raw_kern::controle::{Instellingen, Plek, controleer};
+    let open = staat.open.lock().map_err(|e| e.to_string())?;
+    let Some((_, bestand)) = open.as_ref() else { return Err("Er is geen bestek open.".into()) };
+    Ok(controleer(&bestand.bestek, &Instellingen::default())
+        .into_iter()
+        .map(|v| {
+            let (plek_soort, plek_nummer) = match &v.plek {
+                Plek::Bestek => ("bestek", String::new()),
+                Plek::Post(n) => ("post", n.clone()),
+                Plek::Artikel(n) => ("artikel", n.clone()),
+                Plek::Paragraaf(n) => ("paragraaf", n.clone()),
+            };
+            BevindingWeergave {
+                ernst: v.ernst.naam(),
+                controle: v.controle,
+                plek_soort,
+                plek_nummer,
+                plek: v.plek.tekst(),
+                tekst: v.tekst,
+            }
+        })
+        .collect())
 }

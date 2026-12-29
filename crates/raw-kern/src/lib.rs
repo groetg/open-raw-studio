@@ -8,6 +8,7 @@
 //! bestand. Er staan geen RAW-regels of catalogusgegevens in de code.
 
 pub mod afdruk;
+pub mod controle;
 pub mod raming;
 pub mod tabel;
 mod hoeveelheid;
