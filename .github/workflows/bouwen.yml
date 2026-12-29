@@ -1,6 +1,6 @@
 # Tests op Windows, macOS en Linux, en het programma bouwen voor alle drie.
 #
-# - Bij elke push naar main: tests op de drie systemen.
+# - Bij elke push naar main: tests op Windows en Linux.
 # - Handmatig (Actions > Bouwen > Run workflow): ook installatiebestanden
 #   bouwen; die staan daarna als "artifact" bij de run.
 # - Bij een tag v* (bijvoorbeeld v0.1.0): installatiebestanden bouwen en een
@@ -22,7 +22,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, windows-latest, macos-latest]
+        # macOS wordt getest tijdens het bouwen van de installatiebestanden:
+        # Mac-machines zijn bij GitHub soms tijdelijk niet beschikbaar en
+        # mogen de Windows- en Linux-release niet blokkeren.
+        os: [ubuntu-22.04, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +42,7 @@ jobs:
   installatiebestanden:
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     needs: testen
+    timeout-minutes: 90
     permissions:
       contents: write
     strategy:
