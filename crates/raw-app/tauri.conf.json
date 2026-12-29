@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "OpenRAW viewer",
+  "mainBinaryName": "openraw-viewer",
+  "version": "0.1.0",
+  "identifier": "org.openraw.viewer",
+  "build": { "frontendDist": "ui" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      { "title": "OpenRAW viewer", "width": 1400, "height": 900, "dragDropEnabled": true }
+    ],
+    "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:" }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi", "dmg", "app", "deb", "rpm", "appimage"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico", "icons/icon.png"],
+    "publisher": "Groet Infra",
+    "copyright": "Groet Infra en bijdragers, EUPL-1.2",
+    "category": "Productivity",
+    "shortDescription": "RAW-bestekken bekijken en ramen",
+    "longDescription": "OpenRAW viewer: RAW-bestekken (RSX/NSX) bekijken, doorzoeken, afdrukken en een raming maken. Niet goedgekeurd door CROW; bevat geen inhoud van CROW.",
+    "fileAssociations": [
+      { "ext": ["rsx", "nsx"], "name": "RAW-bestek", "description": "RAW-bestek (RSX/NSX)", "role": "Viewer" }
+    ],
+    "windows": { "nsis": { "installMode": "currentUser", "languages": ["Dutch", "English"] } },
+    "linux": { "deb": { "section": "office" } },
+    "macOS": { "minimumSystemVersion": "11.0" }
+  }
+}

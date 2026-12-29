@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <title>OpenRAW viewer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="balk">
+    <span class="merk"><span class="blok-ico"></span>OpenRAW viewer</span>
+    <button id="knop-open" title="Bestek openen (Ctrl+O)">Openen…</button>
+    <span class="wissel" id="wissel">
+      <button id="knop-bestek" class="aan" disabled title="Het bestek bekijken">Bestek</button>
+      <button id="knop-raming" disabled title="Inschrijvingsstaat met prijzen: een raming maken">Raming</button>
+    </span>
+    <button id="knop-excel" disabled title="Alle posten opslaan als CSV voor Excel">Posten naar Excel</button>
+    <button id="knop-print" disabled title="Afdrukken (Ctrl+P)">Afdrukken</button>
+    <span class="scheiding"></span>
+    <input id="zoek" type="search" placeholder="Zoeken: postnummer, hoofdcode of tekst…" disabled>
+    <label class="schakelaar"><input id="toon-aanwijzing" type="checkbox"> Aanwijzingen tonen</label>
+    <span class="legenda">
+      <span class="vast">vaste tekst</span>
+      <span class="vrij">vrije tekst</span>
+      <span class="invul">invultekst</span>
+    </span>
+    <button id="knop-thema" title="Thema wisselen: automatisch, licht of donker">◐ Automatisch</button>
+  </header>
+
+  <main>
+    <aside id="links">
+      <div id="links-kop">Structuur</div>
+      <div id="boom"></div>
+      <div id="zoekresultaten" hidden></div>
+    </aside>
+    <div id="sleep"></div>
+    <section id="document">
+      <div id="welkom">
+        <h1><span class="boven">Open source RAW-bestekken</span>OpenRAW viewer</h1>
+        <p>Open een bestek (RSX) of nota van inlichtingen (NSX) met <b>Openen…</b>,
+           of sleep het bestand in dit venster.</p>
+        <button class="knop" id="knop-open-welkom">Bestek openen</button>
+        <p class="klein">Deze viewer leest alleen. Het bestand wordt nooit gewijzigd.<br>
+           Dit programma is niet goedgekeurd door CROW.</p>
+      </div>
+      <div id="inhoud" hidden>
+        <div id="printkop">Weergave uit OpenRAW viewer, geen officiële afdruk</div>
+        <div class="rij kolomkop">
+          <div>Nummer</div><div>HfdCode</div><div>DefiCode</div><div>Omschrijving</div>
+          <div>Eenh.</div><div class="r">Resultaatsverpl.</div><div>A.</div><div class="r">Ter inlichting</div><div>A.</div>
+        </div>
+        <div id="tekst"></div>
+      </div>
+      <div id="raming" hidden>
+        <div id="raming-balk">
+          <div class="raming-titel"><b id="raming-naam">Raming</b><span id="raming-bestand" class="klein"></span></div>
+          <div class="raming-totaal">Totaal excl. btw <b id="raming-totaal">0,00</b><span id="raming-open" class="klein"></span></div>
+          <button id="knop-raming-opslaan" title="Prijzen opslaan naast het RSX (Ctrl+S)">Opslaan</button>
+          <button id="knop-raming-excel" title="Raming als Excel-bestand met formules">Naar Excel</button>
+          <button id="knop-raming-print" title="Afdrukken of opslaan als PDF">Afdrukken / PDF</button>
+        </div>
+        <div id="raming-meldingen" hidden></div>
+        <div id="raming-printkop"></div>
+        <table id="raming-tabel">
+          <colgroup><col class="c-nr"><col class="c-oms"><col class="c-eh"><col class="c-hv"><col class="c-pr"><col class="c-bd"></colgroup>
+          <thead><tr><th>Postnr</th><th>Omschrijving</th><th>Eenh.</th><th class="r">Hoeveelheid</th><th class="r">Eenheidsprijs</th><th class="r">Bedrag</th></tr></thead>
+          <tbody id="raming-regels"></tbody>
+          <tfoot><tr class="r-totaal"><td></td><td>Totaal, de omzetbelasting niet inbegrepen</td><td>EUR</td><td></td><td></td><td class="r" id="raming-totaal-voet">0,00</td></tr></tfoot>
+        </table>
+        <p class="klein raming-voet">Raming uit OpenRAW viewer, geen officiële inschrijvingsstaat. Bedrag = hoeveelheid × eenheidsprijs, per post afgerond op centen. Posten zonder hoeveelheid: vul het bedrag direct in.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="status">
+    <span id="status-links">Geen bestek open</span>
+    <span id="status-midden"></span>
+    <span id="status-rechts">Alleen lezen</span>
+  </footer>
+
+  <div id="melding" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

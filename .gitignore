@@ -1,0 +1,17 @@
+# Echte bestekken en afdrukken blijven lokaal (spelregel 4)
+/lokaal/
+*.rsx
+*.nsx
+*.zsx
+*.dsx
+*.pdf
+!crates/**/tests/data/*.rsx
+!crates/**/tests/data/*.nsx
+
+# Bouwresultaten
+/target/
+/crates/raw-app/gen/
+*.raming.json
+*.raming.json.bak
+*.raming.json.tmp
+*.xlsx

@@ -1,0 +1,20 @@
+[package]
+name = "raw-cli"
+description = "Opdrachtregel: bestek inlezen, tonen en controleren"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "openraw"
+path = "src/main.rs"
+
+[dependencies]
+raw-kern.workspace = true
+raw-formaat.workspace = true
+similar = "2"
+
+[[bin]]
+name = "afdrukcontrole"
+path = "src/bin/afdrukcontrole.rs"

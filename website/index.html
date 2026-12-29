@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open RAW Studio — open source software voor RAW-bestekken</title>
+  <meta name="description" content="Open RAW Studio: RAW-bestekken (RSX) openen, doorzoeken, afdrukken en ramen. Open source, voor Windows, macOS en Linux.">
+  <meta name="theme-color" content="#15393b">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <nav>
+    <div class="w">
+      <a class="merk" href="#top"><span class="blok-ico"></span>Open RAW Studio</a>
+      <div id="menu">
+        <a href="#wat">Wat kan het</a>
+        <a href="#raming">Raming</a>
+        <a href="#download">Download</a>
+        <a href="#plan">Plan</a>
+        <a href="#spelregels">Spelregels</a>
+        <a href="#vragen">Vragen</a>
+        <a href="https://github.com/groetg/open-raw-studio">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="w hero-grid">
+      <div>
+        <h1><span class="boven">Open source · Windows · macOS · Linux</span>RAW-bestekken openen, doorzoeken en ramen</h1>
+        <p>Open RAW Studio leest je RSX-bestand zoals het is: posten, deficodes, vaste en vrije teksten, bepalingen en de inschrijvingsstaat. Zonder importeren, zonder eigen bestandsformaat, en zonder iets aan je bestek te veranderen.</p>
+        <p>
+          <a class="knop" href="#download">Download de viewer</a>
+          <a class="knop secundair" href="#plan">Bekijk het plan</a>
+        </p>
+        <p class="klein licht">Werknaam. Niet goedgekeurd of getest door CROW. Bevat geen inhoud van CROW.</p>
+      </div>
+      <div class="scherm" aria-label="Voorbeeld van de viewer met verzonnen gegevens">
+        <div class="scherm-balk"><span class="blok-ico klein-ico"></span><b>OpenRAW viewer</b><span class="pil geel">Openen…</span><span class="pil">Bestek</span><span class="pil aan">Raming</span></div>
+        <div class="scherm-inhoud">
+          <div class="scherm-boom">
+            <div class="b-deel">Deel 2.2</div>
+            <div>▾ 1 VOORBEELDHOOFDSTUK</div>
+            <div class="in">11 ONDERDEEL A</div>
+            <div class="in actief">12 ONDERDEEL B</div>
+            <div>▸ 9 Staartposten</div>
+          </div>
+          <table class="scherm-tabel">
+            <tr class="k"><td>1</td><td colspan="4">VOORBEELDHOOFDSTUK</td></tr>
+            <tr><td>900010</td><td>Verzonnen post</td><td>m2</td><td class="r">1.234,50</td><td class="r"><span class="veld">12,50</span></td></tr>
+            <tr><td>900020</td><td>Nog een verzonnen post</td><td>st</td><td class="r">8,00</td><td class="r"><span class="veld">95,00</span></td></tr>
+            <tr class="s"><td></td><td colspan="3">Subtotaal directe kosten</td><td class="r">16.191,25</td></tr>
+            <tr><td>929990</td><td>Verzonnen staartpost</td><td>%</td><td></td><td class="r"><span class="veld">4 %</span></td></tr>
+            <tr class="t"><td></td><td colspan="3">Aannemingssom excl. btw</td><td class="r">16.838,90</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="wat">
+    <div class="w">
+      <h2>Wat kan het nu</h2>
+      <div class="grid">
+        <div class="kaart">
+          <svg class="ic" viewBox="0 0 48 48"><rect x="8" y="6" width="32" height="36" rx="3"/><path d="M15 16h18M15 24h18M15 32h11"/></svg>
+          <h3>Bestek bekijken</h3>
+          <p>Structuurboom zoals je gewend bent: vrije delen, deel 2.2 met hoofdstukken en posten, deel 3 met bepalingen, inschrijvingsbiljet en -staat. Vaste, vrije en invultekst in eigen kleuren.</p>
+        </div>
+        <div class="kaart">
+          <svg class="ic" viewBox="0 0 48 48"><circle cx="21" cy="21" r="12"/><path d="M30 30l11 11"/></svg>
+          <h3>Zoeken</h3>
+          <p>Op postnummer, hoofdcode of tekst, door het hele bestek. Klik op een treffer en je staat erop.</p>
+        </div>
+        <div class="kaart">
+          <svg class="ic" viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" rx="3"/><path d="M8 18h32M8 28h32M20 8v32"/></svg>
+          <h3>Naar Excel</h3>
+          <p>Alle posten met hoeveelheden, deficodes en release in één tabel. De raming als Excel met echte formules.</p>
+        </div>
+        <div class="kaart">
+          <svg class="ic" viewBox="0 0 48 48"><path d="M14 18V6h20v12M14 34H8V18h32v16h-6"/><rect x="14" y="28" width="20" height="14"/></svg>
+          <h3>Afdrukken en PDF</h3>
+          <p>Het bestek of de raming afdrukken of als PDF bewaren. Altijd met de vermelding dat het geen officiële afdruk is.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="raming" class="alt">
+    <div class="w twee">
+      <div>
+        <h2>Raming op de inschrijvingsstaat</h2>
+        <ul class="vink">
+          <li>Vul per post een eenheidsprijs in; bedragen, subtotalen per hoofdstuk en de aannemingssom rekenen direct mee.</li>
+          <li>Uitvoeringskosten, algemene kosten, winst en risico en korting als percentage van de directe kosten.</li>
+          <li>Bijdragen worden teruggerekend, want ze maken zelf deel uit van de aannemingssom: A = T / (1 − Σp). Met een optioneel maximum.</li>
+          <li>Gerekend in hele centen, zonder afrondingsfouten. Per post afgerond, zoals op een inschrijvingsstaat.</li>
+          <li>Je prijzen staan in een los, leesbaar bestand naast het RSX. Het bestek zelf blijft onaangeroerd.</li>
+        </ul>
+      </div>
+      <div class="kaart formule">
+        <div class="klein">Voorbeeld: bijdrage van 0,15 %</div>
+        <div class="reken"><span>Alle posten behalve bijdragen (T)</span><b>500.000,00</b></div>
+        <div class="reken"><span>A = T / (1 − 0,0015)</span><b>500.751,13</b></div>
+        <div class="reken"><span>Bijdrage = A × 0,0015</span><b>751,13</b></div>
+        <div class="reken totaal"><span>Aannemingssom</span><b>500.751,13</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="w">
+      <h2>Download</h2>
+      <p>De viewer is gratis. Kies je systeem; je komt bij de nieuwste versie op GitHub.</p>
+      <div class="grid">
+        <a class="kaart download" href="https://github.com/groetg/open-raw-studio/releases/latest">
+          <svg class="ic" viewBox="0 0 48 48"><path d="M6 10l15-2v15H6zM24 7.5L42 5v18H24zM6 26h15v15L6 39zM24 26h18v18l-18-2.5z"/></svg>
+          <h3>Windows</h3><p>Installatieprogramma (.exe of .msi). Windows 10 en 11.</p>
+        </a>
+        <a class="kaart download" href="https://github.com/groetg/open-raw-studio/releases/latest">
+          <svg class="ic" viewBox="0 0 48 48"><path d="M30 6c0 4-3 7-6 7 0-4 3-7 6-7zM24 15c3 0 4-2 8-2 3 0 6 2 7 5-3 2-5 4-5 8s3 7 6 8c-1 4-4 9-8 9-3 0-4-2-7-2s-4 2-7 2c-4 0-9-8-9-16 0-7 4-11 9-11 3 0 4 2 6 2z"/></svg>
+          <h3>macOS</h3><p>Schijfkopie (.dmg) voor Apple-chip en Intel. macOS 11 of nieuwer.</p>
+        </a>
+        <a class="kaart download" href="https://github.com/groetg/open-raw-studio/releases/latest">
+          <svg class="ic" viewBox="0 0 48 48"><path d="M24 6c-5 0-7 5-7 10 0 4-6 10-7 17-1 5 3 9 7 9h14c4 0 8-4 7-9-1-7-7-13-7-17 0-5-2-10-7-10z"/><circle cx="21" cy="17" r="1.5"/><circle cx="27" cy="17" r="1.5"/></svg>
+          <h3>Linux</h3><p>.deb, .rpm en AppImage.</p>
+        </a>
+      </div>
+      <p class="klein">De installatiebestanden zijn nog niet digitaal ondertekend. Windows (SmartScreen) en macOS (Gatekeeper) tonen daarom bij de eerste start een waarschuwing. Kies op Windows “Meer informatie” en “Toch uitvoeren”; klik op macOS met rechts op het programma en kies “Open”.</p>
+    </div>
+  </section>
+
+  <section id="plan" class="alt">
+    <div class="w">
+      <h2>Het plan</h2>
+      <ol class="stappen">
+        <li><h3>Formaat bewijzen</h3><p>RSX en NSX lezen en byte voor byte gelijk terugschrijven, getoetst aan echte bestekken en hun afdrukken.</p><span class="status klaar">grotendeels klaar</span></li>
+        <li><h3>Viewer en AI lezen</h3><p>Bestek bekijken, doorzoeken, afdrukken, naar Excel. Een AI-assistent mag via MCP meelezen, lokaal en alleen met jouw toestemming.</p><span class="status bezig">viewer klaar · MCP volgt</span></li>
+        <li><h3>Controleren en vergelijken</h3><p>Verschil tussen twee bestekken, foutrapport, nota van inlichtingen verwerken, omzetten naar een nieuwe RAW-versie.</p><span class="status">volgt</span></li>
+        <li><h3>Raming</h3><p>Prijzen per post, staartkosten en bijdragen, tot op de cent gelijk aan een bestaande raming.</p><span class="status bezig">eerste versie in de viewer</span></li>
+        <li><h3>Bestek schrijven</h3><p>Editor met vergrendelde vaste teksten, deficodes en RSX-export. Alleen met een licentie en na akkoord van CROW.</p><span class="status">na akkoord CROW</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="spelregels">
+    <div class="w">
+      <h2>Spelregels</h2>
+      <div class="grid">
+        <div class="kaart"><h3>Geen CROW-inhoud</h3><p>In de software en de broncode zitten geen catalogusteksten, Standaard, sjablonen of handleidingen van CROW. Tests gebruiken verzonnen teksten.</p></div>
+        <div class="kaart"><h3>Jouw bestek blijft van jou</h3><p>Het RSX is het werkbestand. Extra gegevens zoals prijzen staan in losse, leesbare bestanden ernaast. Er komen nooit eigen velden in je RSX.</p></div>
+        <div class="kaart"><h3>Eerlijk over de status</h3><p>Open RAW Studio is niet goedgekeurd of getest door CROW en draagt geen RAW-keurmerk. Bestekken schrijven komt pas na akkoord van CROW.</p></div>
+        <div class="kaart"><h3>Open source</h3><p>De broncode staat openbaar op <a href="https://github.com/groetg/open-raw-studio">GitHub</a>, onder de EUPL-1.2. Iedereen kan meekijken, meedenken en meebouwen.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vragen" class="alt">
+    <div class="w">
+      <h2>Vragen</h2>
+      <details><summary>Kan ik hiermee een bestek schrijven?</summary><p>Nog niet. Bestekschrijfsoftware voor RAW mag alleen op de markt komen met een licentieovereenkomst met CROW. Wij vragen die aan. Tot die tijd kun je bestekken bekijken, doorzoeken, afdrukken en ramen.</p></details>
+      <details><summary>Zit de RAW-catalogus erin?</summary><p>Nee. De catalogus en de Standaard zijn van CROW. Het programma leest straks een los datapakket dat je zelf rechtmatig hebt, bijvoorbeeld via je overeenkomst met CROW.</p></details>
+      <details><summary>Verandert de viewer mijn bestek?</summary><p>Nee. De viewer leest alleen. Ingevulde prijzen komen in een apart bestand <code>&lt;bestek&gt;.raming.json</code> naast het RSX.</p></details>
+      <details><summary>Welke bestanden kan ik openen?</summary><p>RSX (bestek en raamovereenkomst) en NSX (nota van inlichtingen), formaatversie 1.10 en 1.20 (RAW 2025).</p></details>
+      <details><summary>Gaat mijn bestek naar internet of een AI?</summary><p>Nee. Alles draait op je eigen computer. Een AI-koppeling komt er alleen lokaal en staat standaard uit.</p></details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="w">
+      <p><b>Open RAW Studio</b> (werknaam) · een initiatief van Groet Infra · <a href="https://github.com/groetg/open-raw-studio">broncode</a> onder de <a href="https://github.com/groetg/open-raw-studio/blob/main/LICENSE">EUPL-1.2</a></p>
+      <p class="klein">RAW is een systematiek van CROW. Open RAW Studio is een onafhankelijk project en is niet verbonden aan, getest door of goedgekeurd door CROW.</p>
+    </div>
+  </footer>
+</body>
+</html>

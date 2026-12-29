@@ -1,0 +1,8 @@
+# Testbestekken byte voor byte bewaren (geen regeleinde-omzetting op Windows):
+# de test "ongewijzigd terugschrijven" vergelijkt bytes.
+*.rsx binary
+*.nsx binary
+*.zsx binary
+*.dsx binary
+# Scripts altijd met LF
+*.sh text eol=lf

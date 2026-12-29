@@ -1,0 +1,13 @@
+[workspace]
+resolver = "3"
+members = ["crates/raw-kern", "crates/raw-formaat", "crates/raw-cli", "crates/raw-app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "EUPL-1.2"
+publish = false
+
+[workspace.dependencies]
+raw-kern = { path = "crates/raw-kern" }
+raw-formaat = { path = "crates/raw-formaat" }

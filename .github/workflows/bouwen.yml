@@ -1,0 +1,100 @@
+# Tests op Windows, macOS en Linux, en het programma bouwen voor alle drie.
+#
+# - Bij elke push naar main: tests op de drie systemen.
+# - Handmatig (Actions > Bouwen > Run workflow): ook installatiebestanden
+#   bouwen; die staan daarna als "artifact" bij de run.
+# - Bij een tag v* (bijvoorbeeld v0.1.0): installatiebestanden bouwen en een
+#   CONCEPT-release maken. Publiceren doet een mens, nooit deze workflow.
+name: Bouwen
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testen:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux-bibliotheken voor de viewer
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Tests
+        run: cargo test --workspace
+
+  installatiebestanden:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    needs: testen
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: ""
+            map: target/release/bundle
+          - os: macos-latest
+            args: "--target universal-apple-darwin"
+            map: target/universal-apple-darwin/release/bundle
+          - os: ubuntu-22.04
+            args: ""
+            map: target/release/bundle
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux-bibliotheken
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf rpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bouwen (en bij een tag een concept-release)
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: crates/raw-app
+          tauriScript: npx --yes @tauri-apps/cli@^2
+          args: ${{ matrix.args }}
+          tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+          releaseName: ${{ startsWith(github.ref, 'refs/tags/v') && format('OpenRAW viewer {0}', github.ref_name) || '' }}
+          releaseBody: |
+            OpenRAW viewer: RAW-bestekken bekijken, doorzoeken, afdrukken en ramen.
+            Niet goedgekeurd door CROW. Bevat geen inhoud van CROW.
+            De installatiebestanden zijn (nog) niet ondertekend: Windows en macOS
+            tonen bij de eerste start een waarschuwing.
+          releaseDraft: true
+          prerelease: false
+      - name: Installatiebestanden bewaren bij deze run
+        uses: actions/upload-artifact@v4
+        with:
+          name: openraw-viewer-${{ runner.os }}
+          path: |
+            ${{ matrix.map }}/nsis/*.exe
+            ${{ matrix.map }}/msi/*.msi
+            ${{ matrix.map }}/dmg/*.dmg
+            ${{ matrix.map }}/deb/*.deb
+            ${{ matrix.map }}/rpm/*.rpm
+            ${{ matrix.map }}/appimage/*.AppImage
+          if-no-files-found: warn

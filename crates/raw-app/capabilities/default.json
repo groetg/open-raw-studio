@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Rechten van het hoofdvenster: alleen wat de viewer nodig heeft.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
