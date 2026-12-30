@@ -77,12 +77,35 @@ pub struct Bijdragekoppeling {
 #[derive(Debug, Clone)]
 pub struct Instellingen {
     pub bijdragen: Vec<Bijdragekoppeling>,
+    /// Datum van vandaag (JJJJ-MM-DD): voor een bestek dat nog niet is
+    /// geregistreerd geldt het percentage op de dag van registratie.
+    pub vandaag: String,
+}
+
+/// Datum van vandaag (UTC) als JJJJ-MM-DD, zonder extra bibliotheek.
+pub fn vandaag() -> String {
+    let dagen = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs() / 86_400)
+        .unwrap_or(0) as i64;
+    // Algoritme "civil_from_days" (Howard Hinnant).
+    let z = dagen + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+    format!("{y:04}-{m:02}-{d:02}")
 }
 
 impl Default for Instellingen {
-    /// Uit de opdracht: posten 960010 en 960020 horen bij de artikelen 01.08.01
-    /// en 01.08.02; de bijdrage RAW-systematiek is 0,25 % sinds 1-1-2026,
-    /// daarvoor 0,15 %.
+    /// Posten 960010 en 960020 horen bij de artikelen 01.08.01 en 01.08.02.
+    /// Bijdrage RAW-systematiek: 0,25 % voor bestekken die op of na 1-1-2026 in
+    /// de CROW Registratiemodule worden geregistreerd, ongeacht de versie van de
+    /// Standaard; daarvoor 0,15 %. Bron: Stad+Groen 6/2025 (artikel sg256_crow).
     fn default() -> Self {
         Instellingen {
             bijdragen: vec![
@@ -93,6 +116,7 @@ impl Default for Instellingen {
                 },
                 Bijdragekoppeling { artikel: "01.08.02".into(), post: "960020".into(), percentages: vec![] },
             ],
+            vandaag: vandaag(),
         }
     }
 }
@@ -160,14 +184,9 @@ fn artikeltekst(a: &crate::Artikel) -> String {
     a.leden.iter().flat_map(|l| l.alineas.iter().map(|e| e.tekst())).collect::<Vec<_>>().join(" ").to_lowercase()
 }
 
-/// Datum die bepaalt welk percentage geldt: de registratiedatum als die er
-/// is, anders de datum van de laatste wijziging. (Keuze van OpenRAW; ter controle.)
-fn peildatum(b: &Bestek) -> Option<(String, &'static str)> {
-    let geldig = |d: &str| !d.is_empty() && !d.starts_with("1900");
-    if let Some(d) = b.contract("raw.reg.datum").filter(|d| geldig(d)) {
-        return Some((d.to_string(), "registratiedatum"));
-    }
-    b.contract("raw.contr.gewijzigd").filter(|d| geldig(d)).map(|d| (d.to_string(), "datum laatste wijziging"))
+/// Registratiedatum, als het bestek is geregistreerd. (1900-01-01 = niet geregistreerd.)
+fn registratiedatum(b: &Bestek) -> Option<&str> {
+    b.contract("raw.reg.datum").filter(|d| !d.trim().is_empty() && !d.starts_with("1900"))
 }
 
 fn bijdragen(b: &Bestek, inst: &Instellingen, uit: &mut Vec<Bevinding>) {
@@ -235,20 +254,30 @@ fn bijdragen(b: &Bestek, inst: &Instellingen, uit: &mut Vec<Bevinding>) {
                 });
             }
         }
-        // Percentage in de omschrijving van de post.
-        if let (Some(p), Some((datum, bron))) = (post, peildatum(b)) {
-            let verwacht = k.percentages.iter().rev().find(|(vanaf, _)| datum.as_str() >= vanaf.as_str()).map(|(_, p)| p);
+        // Percentage in de omschrijving van de post: hangt af van de registratiedatum.
+        if let Some(p) = post {
+            let geregistreerd = registratiedatum(b);
+            let datum = geregistreerd.unwrap_or(&inst.vandaag);
+            let verwacht = k.percentages.iter().rev().find(|(vanaf, _)| datum >= vanaf.as_str()).map(|(_, p)| p);
             let gevonden = crate::raming::percentage_in(p.romptekst.as_deref().unwrap_or(""));
             if let (Some(v), Some(g)) = (verwacht, gevonden) {
                 if v.replace('.', ",") != g.replace('.', ",") {
-                    uit.push(Bevinding {
-                        ernst: Ernst::Waarschuwing,
-                        controle: "bijdrage-percentage",
-                        plek: Plek::Post(k.post.clone()),
-                        tekst: format!(
-                            "Post {} noemt {g}%, maar op {datum} ({bron}) geldt {v}%.",
-                            k.post
-                        ),
+                    uit.push(match geregistreerd {
+                        Some(d) => Bevinding {
+                            ernst: Ernst::Waarschuwing,
+                            controle: "bijdrage-percentage",
+                            plek: Plek::Post(k.post.clone()),
+                            tekst: format!("Post {} noemt {g}%, maar bij registratie op {d} geldt {v}%.", k.post),
+                        },
+                        None => Bevinding {
+                            ernst: Ernst::TerControle,
+                            controle: "bijdrage-percentage",
+                            plek: Plek::Post(k.post.clone()),
+                            tekst: format!(
+                                "Post {} noemt {g}%. Het bestek is nog niet geregistreerd; bij registratie vanaf vandaag geldt {v}%.",
+                                k.post
+                            ),
+                        },
                     });
                 }
             }
@@ -436,6 +465,13 @@ mod tests {
         assert_eq!(genoemde_posten("De posten 101010, 101020 en 101030 vervallen"), ["101010", "101020", "101030"]);
         assert_eq!(genoemde_posten("Bestekspost 222222 t/m 222240"), ["222222", "222240"]);
         assert!(genoemde_posten("artikel 01.08.02 en 123456 stuks").is_empty());
+    }
+
+    #[test]
+    fn datum_van_vandaag() {
+        let d = vandaag();
+        assert_eq!(d.len(), 10);
+        assert!(d.as_str() > "2026-01-01");
     }
 
     #[test]

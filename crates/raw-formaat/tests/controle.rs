@@ -49,3 +49,25 @@ fn alle_ingebouwde_fouten_gevonden() {
     // Fouten eerst.
     assert_eq!(v[0].ernst, Ernst::Fout);
 }
+
+/// Percentage van de bijdrage hangt af van de registratiedatum (1-1-2026).
+#[test]
+fn percentage_bijdrage_volgens_registratiedatum() {
+    let met = |reg: &str, oms: &str| {
+        let t = String::from_utf8(ORIGINEEL.to_vec()).unwrap()
+            .replacen("<raw.contr.aangemaakt>", &format!("<raw.reg.datum>{reg}</raw.reg.datum><raw.contr.aangemaakt>"), 1)
+            .replacen("<romptekst>Verzonnen staartpost<", &format!("<romptekst>{oms}<"), 1);
+        let b = RawBestand::lees_bytes(t.as_bytes()).unwrap();
+        controleer(&b.bestek, &Instellingen::default())
+            .into_iter()
+            .filter(|v| v.controle == "bijdrage-percentage")
+            .map(|v| v.ernst)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(met("2025-12-31", "Bijdrage X (0,15%)"), []);
+    assert_eq!(met("2025-12-31", "Bijdrage X (0,25%)"), [Ernst::Waarschuwing]);
+    assert_eq!(met("2026-01-01", "Bijdrage X (0,25%)"), []);
+    assert_eq!(met("2026-01-01", "Bijdrage X (0,15%)"), [Ernst::Waarschuwing]);
+    // Niet geregistreerd: vanaf vandaag geldt 0,25 %.
+    assert_eq!(met("1900-01-01", "Bijdrage X (0,15%)"), [Ernst::TerControle]);
+}
